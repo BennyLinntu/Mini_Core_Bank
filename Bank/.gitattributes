@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+uv.lock linguist-generated=true
+docs/diagrams/*.svg linguist-generated

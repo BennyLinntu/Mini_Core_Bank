@@ -1,0 +1,59 @@
+# Local environment: PostgreSQL, one migration run, the API and the event worker.
+# Create .env first: `uv run bank init-env`
+
+x-app: &app
+  build: .
+  image: mini-core-bank
+  env_file: .env
+  environment: &app-environment
+    BANK_DATABASE_URL: postgresql://bank_api:${BANK_API_PASSWORD:?run "uv run bank init-env" first}@db:5432/bank
+    BANK_MIGRATION_DATABASE_URL: ""
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${BANK_OWNER_PASSWORD:?run "uv run bank init-env" first}
+      BANK_OWNER_PASSWORD: ${BANK_OWNER_PASSWORD}
+      BANK_API_PASSWORD: ${BANK_API_PASSWORD}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U bank_owner -d bank -c 'SELECT 1'"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    command: [migrate]
+    environment:
+      <<: *app-environment
+      BANK_MIGRATION_DATABASE_URL: postgresql://bank_owner:${BANK_OWNER_PASSWORD}@db:5432/bank
+    healthcheck: { disable: true }
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *app
+    command: [worker]
+    healthcheck: { disable: true }
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  data:

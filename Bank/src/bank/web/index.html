@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Mini Core Bank</title>
+    <link rel="icon" href="/console/icons/landmark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/console/style.css">
+    <script src="/console/app.js" type="module"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <img src="/console/icons/landmark.svg" alt="" width="22" height="22">
+      <strong>Mini Core Bank</strong>
+      <span class="bar-note">Learning project. No real money.</span>
+      <div id="who" class="who" hidden>
+        <span id="who-name"></span>
+        <button id="sign-out" type="button" class="quiet">Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <form id="sign-in" class="panel sign-in">
+        <h1>Sign in</h1>
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit">Sign in</button>
+      </form>
+      <div id="workspace" hidden>
+        <nav id="tabs" aria-label="Sections"></nav>
+        <section id="view" aria-live="polite"></section>
+      </div>
+      <p id="message" role="status" hidden></p>
+    </main>
+    <noscript><p class="panel">The console needs JavaScript. The API works without it.</p></noscript>
+  </body>
+</html>
